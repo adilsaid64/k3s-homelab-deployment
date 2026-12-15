@@ -131,12 +131,26 @@ export class Homepage extends pulumi.ComponentResource {
           'bookmarks.yaml': '[]\n',
           'docker.yaml': '',
           'kubernetes.yaml': '',
+          // Required by Homepage even when unused; must exist under /app/config.
+          'proxmox.yaml': '',
           'custom.css': '',
           'custom.js': '',
         },
       },
       { provider: args.provider, parent: this, dependsOn: this.namespace },
     );
+
+    const configFiles = [
+      'settings.yaml',
+      'services.yaml',
+      'widgets.yaml',
+      'bookmarks.yaml',
+      'docker.yaml',
+      'kubernetes.yaml',
+      'proxmox.yaml',
+      'custom.css',
+      'custom.js',
+    ] as const;
 
     const configChecksum = crypto
       .createHash('sha256')
@@ -184,16 +198,18 @@ export class Homepage extends pulumi.ComponentResource {
                       value: '*',
                     },
                   ],
+                  // Writable /app/config (Homepage copies skeleton files at boot).
+                  // Our YAML is overlaid from the ConfigMap via subPath mounts.
                   volumeMounts: [
                     {
                       name: 'config',
                       mountPath: '/app/config',
                     },
-                    // ConfigMap mount is read-only; Homepage needs a writable logs dir.
-                    {
-                      name: 'logs',
-                      mountPath: '/app/config/logs',
-                    },
+                    ...configFiles.map((file) => ({
+                      name: 'config-files',
+                      mountPath: `/app/config/${file}`,
+                      subPath: file,
+                    })),
                   ],
                   readinessProbe: {
                     httpGet: {
@@ -219,13 +235,13 @@ export class Homepage extends pulumi.ComponentResource {
               volumes: [
                 {
                   name: 'config',
+                  emptyDir: {},
+                },
+                {
+                  name: 'config-files',
                   configMap: {
                     name: this.configMap.metadata.name,
                   },
-                },
-                {
-                  name: 'logs',
-                  emptyDir: {},
                 },
               ],
               ...podConfig(args.pod),
