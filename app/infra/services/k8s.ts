@@ -9,6 +9,7 @@ import { AlloyStack } from '../components/k8s/alloy';
 import { TempoStack } from '../components/k8s/tempo';
 import { EmqxStack } from '../components/k8s/emqx';
 import { clusterReady, k8sProvider } from './kubeconfig';
+import { homepageProxmoxUser } from './proxmox';
 
 const k8sDependsOn = [clusterReady];
 
@@ -118,8 +119,15 @@ export const homepage = new Homepage(
         },
       },
     },
+    proxmox: {
+      url: (process.env.PROXMOX_VE_ENDPOINT ?? 'https://192.168.8.231:8006').replace(/\/$/, ''),
+      nodeName: 'pve',
+      tokenId: homepageProxmoxUser.tokenId,
+      tokenSecret: homepageProxmoxUser.tokenSecret,
+      insecure: process.env.PROXMOX_VE_INSECURE === 'true',
+    },
   },
-  { dependsOn: k8sDependsOn },
+  { dependsOn: [...k8sDependsOn, homepageProxmoxUser] },
 );
 
 export const minio = new MinioStack(

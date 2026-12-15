@@ -71,6 +71,24 @@ export const adminUser = new ProxmoxAccount(`${$app.stage}-admin`, {
   provider,
 });
 
+/** Read-only Proxmox access for Homepage widgets (datacenter auditor). */
+export const homepageAuditorsGroup = new ProxmoxGroup(`${$app.stage}-homepage-auditors`, {
+  groupId: `homepage-auditors-${$app.stage}`,
+  role: 'PVEAuditor',
+  scope: 'datacenter',
+  provider,
+});
+
+export const homepageProxmoxUser = new ProxmoxAccount(`${$app.stage}-homepage`, {
+  userId: `homepage-${$app.stage}@pve`,
+  password: process.env.PROXMOX_VIEWER_PASSWORD!,
+  groupIds: [homepageAuditorsGroup.groupId],
+  tokenName: 'homepage',
+  // Inherit group ACLs so the token can read cluster/VM stats.
+  privilegesSeparation: false,
+  provider,
+});
+
 export const node = proxmoxve.getNodeOutput({ nodeName: 'pve' }, { provider: provider });
 
 export const localSnippets = ensureLocalSnippets({

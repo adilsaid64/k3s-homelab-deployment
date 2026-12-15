@@ -65,15 +65,25 @@ export interface ProxmoxAccountArgs {
   password: string;
   groupIds: pulumi.Input<string>[];
   provider: proxmoxve.Provider;
+  /** Token name (default: `default`). */
+  tokenName?: string;
+  /**
+   * When false, the token inherits the user's ACLs (needed for Homepage).
+   * Default true matches Proxmox (privilege-separated tokens need their own ACLs).
+   */
+  privilegesSeparation?: boolean;
 }
 
 export class ProxmoxAccount extends pulumi.ComponentResource {
   userId: pulumi.Output<string>;
+  /** Full token id, e.g. `homepage-dev@pve!homepage`. */
   tokenId: pulumi.Output<string>;
   tokenSecret: pulumi.Output<string>;
 
   constructor(name: string, args: ProxmoxAccountArgs, opts?: pulumi.ComponentResourceOptions) {
     super('custom:infra:ProxmoxAccount', name, {}, opts);
+
+    const tokenName = args.tokenName ?? 'default';
 
     const user = new proxmoxve.permission.User(
       name,
@@ -93,7 +103,8 @@ export class ProxmoxAccount extends pulumi.ComponentResource {
       `${name}-token`,
       {
         userId: user.userId,
-        tokenName: 'default',
+        tokenName,
+        privilegesSeparation: args.privilegesSeparation ?? true,
       },
       {
         parent: this,
@@ -102,8 +113,14 @@ export class ProxmoxAccount extends pulumi.ComponentResource {
     );
 
     this.userId = user.userId;
-    this.tokenId = token.id;
-    this.tokenSecret = pulumi.secret(token.value);
+    this.tokenId = pulumi.interpolate`${user.userId}!${token.tokenName}`;
+    // Provider may return `user@realm!token=secret`; Homepage needs the secret only.
+    this.tokenSecret = pulumi.secret(
+      token.value.apply((value) => {
+        const eq = value.indexOf('=');
+        return eq >= 0 ? value.slice(eq + 1) : value;
+      }),
+    );
 
     this.registerOutputs();
   }
