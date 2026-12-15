@@ -2,6 +2,7 @@ import * as k8s from '@pulumi/kubernetes';
 import * as pulumi from '@pulumi/pulumi';
 import { KubePrometheusStack } from '../components/k8s/KubePrometheusStack';
 import { Excalidraw } from '../components/k8s/Excalidraw';
+import { Homepage } from '../components/k8s/Homepage';
 import { MinioStack } from '../components/k8s/minio';
 import { LokiStack } from '../components/k8s/loki';
 import { AlloyStack } from '../components/k8s/alloy';
@@ -77,6 +78,32 @@ export const excalidraw = new Excalidraw(
     ingress: {
       enabled: true,
       host: 'draw.k3s.local',
+      className: 'traefik',
+    },
+    pod: {
+      resources: {
+        requests: {
+          cpu: '50m',
+          memory: '64Mi',
+        },
+        limits: {
+          cpu: '200m',
+          memory: '128Mi',
+        },
+      },
+    },
+  },
+  { dependsOn: k8sDependsOn },
+);
+
+export const homepage = new Homepage(
+  'homepage',
+  {
+    provider: k8sProvider,
+    namespace: 'homepage',
+    ingress: {
+      enabled: true,
+      host: 'home.k3s.local',
       className: 'traefik',
     },
     pod: {

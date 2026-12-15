@@ -12,10 +12,7 @@ export interface TempoIngressArgs {
 export interface PodPlacementArgs {
   nodeSelector?: Record<string, string>;
   tolerations?: k8s.types.input.core.v1.Toleration[];
-  resources?: {
-    requests?: { cpu?: pulumi.Input<string>; memory?: pulumi.Input<string> };
-    limits?: { cpu?: pulumi.Input<string>; memory?: pulumi.Input<string> };
-  };
+  resources?: k8s.types.input.core.v1.ResourceRequirements;
 }
 
 export interface TempoStackArgs {

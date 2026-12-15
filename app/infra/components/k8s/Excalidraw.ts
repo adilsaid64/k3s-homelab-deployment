@@ -9,21 +9,10 @@ export interface ExcalidrawIngressArgs {
   annotations?: Record<string, string>;
 }
 
-export interface ResourceRequirementsArgs {
-  requests?: {
-    cpu?: pulumi.Input<string>;
-    memory?: pulumi.Input<string>;
-  };
-  limits?: {
-    cpu?: pulumi.Input<string>;
-    memory?: pulumi.Input<string>;
-  };
-}
-
 export interface PodPlacementArgs {
   nodeSelector?: Record<string, string>;
   tolerations?: kubernetes.types.input.core.v1.Toleration[];
-  resources?: ResourceRequirementsArgs;
+  resources?: k8s.types.input.core.v1.ResourceRequirements;
 }
 
 export interface ExcalidrawArgs {
