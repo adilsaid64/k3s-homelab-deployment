@@ -17,7 +17,7 @@ export interface MinioStackArgs {
   persistenceSize?: string;
   image?: string;
   ingress?: MinioIngressArgs;
-  /** Extra container env (e.g. Authentik OIDC). */
+  /** Extra container env. */
   extraEnv?: pulumi.Input<k8s.types.input.core.v1.EnvVar[]>;
 }
 

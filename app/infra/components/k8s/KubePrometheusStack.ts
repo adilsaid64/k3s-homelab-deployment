@@ -43,7 +43,7 @@ export interface KubePrometheusStackArgs {
     ingress?: GrafanaIngressArgs;
     scheduling?: SchedulingArgs;
     pod?: PodPlacementArgs;
-    /** Merged into Helm `grafana.grafana.ini` (e.g. Authentik generic_oauth). */
+    /** Merged into Helm `grafana.grafana.ini`. */
     grafanaIni?: pulumi.Inputs;
     /** Extra Grafana container env (preferred for OAuth client secrets). */
     env?: pulumi.Input<Record<string, pulumi.Input<string>>>;

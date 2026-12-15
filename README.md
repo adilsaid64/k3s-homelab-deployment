@@ -70,9 +70,7 @@ pnpm sst remove --stage dev
 
 | App                | Address                                                                    |
 | ------------------ | -------------------------------------------------------------------------- |
-| Grafana            | http://grafana.k3s.local (Authentik OIDC, or local admin)                  |
-| Authentik          | http://auth.k3s.local (`akadmin` / `AUTHENTIK_BOOTSTRAP_PASSWORD`)         |
-| Postgres           | `postgres.postgres.svc.cluster.local:5432` (shared; apps call `createDb`)  |
+| Grafana            | http://grafana.k3s.local (`admin` / `GRAFANA_ADMIN_PASSWORD`)              |
 | Excalidraw         | http://draw.k3s.local                                                      |
 | MinIO console      | http://minio.k3s.local (`minio` / `MINIO_ROOT_PASSWORD`)                   |
 | Loki               | http://loki.k3s.local                                                      |
@@ -92,17 +90,19 @@ In Grafana: **MQTT & Logs** dashboard, plus **Loki** / **Tempo** datasources (tr
 
 Logs: Grafana Alloy (DaemonSet) ships pod logs, k8s events, and host `/var/log` into Loki. In Explore → Loki try `{namespace="mqtt"}` or `{job="syslog"}`.
 
-### Authentik (app SSO)
-
-Infra auth (Proxmox) stays separate. Authentik is for cluster app dashboards.
-
-Bootstrap is automated via Helm (`AUTHENTIK_BOOTSTRAP_*` in `.env`) on an empty DB — no OOBE wizard.
-
-1. Log in at http://auth.k3s.local as `akadmin` / `AUTHENTIK_BOOTSTRAP_PASSWORD`.
-2. Deploy configures **OIDC for Grafana only** (apps without native SSO keep their own login).
-3. Add `emqx.k3s.local` to your hosts file (same IP as the other `*.k3s.local` entries).
-
 DNS wildcard (recommended): `address=/k3s.local/192.168.8.187` (or `home.lab` once renamed).
+
+### Desktop VM (Remote Desktop)
+
+Optional Proxmox VM with full **Ubuntu Desktop (GNOME)** + **xrdp**. Enable with `DEPLOY_DESKTOP_VM=true`, then `pnpm sst deploy --stage dev`.
+
+Uses Ubuntu **24.04 LTS (Noble)** as the base, then installs `ubuntu-desktop` (same desktop as the normal Desktop ISO). First boot can take **15–30+ minutes** while packages install.
+
+1. Note `desktopVmIp` from the SST outputs.
+2. On Windows: **Remote Desktop Connection** (`mstsc`) → that IP.
+3. Log in as `ubuntu` / `password` (matches `VM_SSH_PASSWORD_HASH`).
+
+Defaults: 4 GiB RAM / 2 cores / 40 GiB disk (raise `DESKTOP_VM_RAM_MB` if the host has spare RAM — low memory causes RDP dropouts).
 
 ### Notes
 
