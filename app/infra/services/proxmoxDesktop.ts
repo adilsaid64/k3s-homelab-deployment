@@ -41,7 +41,24 @@ systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target 
 
 apt-get update -y
 apt-get $APT_OPTS -y upgrade
-apt-get $APT_OPTS -y install qemu-guest-agent ubuntu-desktop xrdp xorgxrdp dbus-x11
+apt-get $APT_OPTS -y install qemu-guest-agent ubuntu-desktop xrdp xorgxrdp dbus-x11 curl ca-certificates
+
+# Ubuntu's apt "firefox" is a snap stub that often won't launch over xrdp.
+# Install real Firefox .deb from Mozilla.
+install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /etc/apt/keyrings/packages.mozilla.org.asc
+chmod 644 /etc/apt/keyrings/packages.mozilla.org.asc
+cat >/etc/apt/sources.list.d/mozilla.list <<'EOF'
+deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main
+EOF
+cat >/etc/apt/preferences.d/mozilla <<'EOF'
+Package: *
+Pin: origin packages.mozilla.org
+Pin-Priority: 1000
+EOF
+apt-get update -y
+apt-get $APT_OPTS -y --allow-downgrades install firefox
+snap remove firefox 2>/dev/null || true
 
 cat >/home/ubuntu/.xsession <<'XSESSION'
 #!/bin/sh
