@@ -3,6 +3,7 @@ import * as pulumi from '@pulumi/pulumi';
 import { KubePrometheusStack } from '../components/k8s/KubePrometheusStack';
 import { Excalidraw } from '../components/k8s/Excalidraw';
 import { Homepage } from '../components/k8s/Homepage';
+import { HomeAssistant } from '../components/k8s/HomeAssistant';
 import { MinioStack } from '../components/k8s/minio';
 import { LokiStack } from '../components/k8s/loki';
 import { AlloyStack } from '../components/k8s/alloy';
@@ -128,6 +129,32 @@ export const homepage = new Homepage(
     },
   },
   { dependsOn: [...k8sDependsOn, homepageProxmoxUser] },
+);
+
+export const homeAssistant = new HomeAssistant(
+  'home-assistant',
+  {
+    provider: k8sProvider,
+    namespace: 'home-assistant',
+    ingress: {
+      enabled: true,
+      host: 'ha.k3s.local',
+      className: 'traefik',
+    },
+    pod: {
+      resources: {
+        requests: {
+          cpu: '100m',
+          memory: '512Mi',
+        },
+        limits: {
+          cpu: '1',
+          memory: '1Gi',
+        },
+      },
+    },
+  },
+  { dependsOn: k8sDependsOn },
 );
 
 export const minio = new MinioStack(

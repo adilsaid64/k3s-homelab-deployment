@@ -70,7 +70,7 @@ layout:
     icon: mdi-broadcast-#00b578
   Tools:
     style: row
-    columns: 2
+    columns: 3
     icon: mdi-tools-#60a5fa
   Infrastructure:
     style: row
@@ -125,6 +125,11 @@ const servicesYaml = `
         description: This dashboard
         icon: homepage.png
         siteMonitor: http://home.k3s.local
+    - Home Assistant:
+        href: http://ha.k3s.local
+        description: Home automation hub
+        icon: si-homeassistant-#18bcf2
+        siteMonitor: http://ha.k3s.local
 
 - Infrastructure:
     - Proxmox:
@@ -299,6 +304,7 @@ ${proxmoxNode}:
       'minio.k3s.local',
       'emqx.k3s.local',
       'draw.k3s.local',
+      'ha.k3s.local',
     ];
 
     const podConfig = (p?: PodPlacementArgs) =>

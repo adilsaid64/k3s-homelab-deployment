@@ -71,6 +71,7 @@ pnpm sst remove --stage dev
 | App                | Address                                                                    |
 | ------------------ | -------------------------------------------------------------------------- |
 | Homepage           | http://home.k3s.local (landing page + Proxmox widget — add hosts entry)    |
+| Home Assistant     | http://ha.k3s.local (onboarding on first visit — add `ha.k3s.local` to hosts) |
 | Grafana            | http://grafana.k3s.local (`admin` / `GRAFANA_ADMIN_PASSWORD`)              |
 | Excalidraw         | http://draw.k3s.local                                                      |
 | MinIO console      | http://minio.k3s.local (`minio` / `MINIO_ROOT_PASSWORD`)                   |
